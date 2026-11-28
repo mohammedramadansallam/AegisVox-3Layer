@@ -1,0 +1,9 @@
+**/__pycache__
+.pytest_cache
+keys
+received
+mitm_output
+recordings
+voices
+*.bat
+.git

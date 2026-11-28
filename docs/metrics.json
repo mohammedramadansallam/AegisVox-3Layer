@@ -1,0 +1,35 @@
+{
+  "voice_bytes": 1920044,
+  "rsa_keygen_ms": 26.26726399998347,
+  "handshake_ms": 1.6409049999879244,
+  "encrypt_60s_ms": 4.506552999998803,
+  "decrypt_60s_ms": 3.039649000015743,
+  "records": 61,
+  "wire_bytes": 1925377,
+  "overhead_pct": 0.2777540514696538,
+  "throughput_MBps": 426.0560122116638,
+  "e2e_direct_ms": 19.305806999994957,
+  "e2e_mitm_ms": 24.95666300001176,
+  "plain_stats": {
+    "bytes": 1920044,
+    "entropy": 7.3819,
+    "chi2": 5145422.5,
+    "p_value": 0.0,
+    "repeated_16B_blocks": 0
+  },
+  "cipher_stats": {
+    "bytes": 1921168,
+    "entropy": 7.9999,
+    "chi2": 242.6,
+    "p_value": 0.701,
+    "repeated_16B_blocks": 0
+  },
+  "bruteforce": {
+    "unknown_bits": 18.0,
+    "keys_tried": 6366.0,
+    "seconds": 0.169,
+    "keys_per_second": 37624.0,
+    "found": 1.0,
+    "years_for_aes256": 4.879477754166229e+64
+  }
+}

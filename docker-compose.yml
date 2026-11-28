@@ -1,0 +1,106 @@
+# AegisVox-3L with Docker
+#
+#  One role per laptop (3 laptops):
+#     docker compose up -d --build receiver     -> laptop B
+#     docker compose up -d --build mitm         -> laptop M
+#     docker compose up -d --build sender       -> laptop A
+#  then open http://localhost:6080 in the browser.
+#  (Easier: double-click start-receiver.bat / start-mitm.bat / start-sender.bat)
+#
+#  Everything on ONE PC (practice):
+#     docker compose --profile demo up -d --build
+#     Receiver http://localhost:6081 · MITM http://localhost:6082 · Sender http://localhost:6083
+#
+#  Tests:  docker compose run --rm tests
+
+x-app: &app
+  build: .
+  image: aegisvox-3l:latest
+  restart: unless-stopped
+  volumes:
+    - ./keys:/app/keys
+    - ./received:/app/received
+    - ./mitm_output:/app/mitm_output
+    - ./voices:/app/voices
+
+services:
+  # ---------------------------------------------------------- real network
+  receiver:
+    <<: *app
+    profiles: ["receiver"]
+    container_name: aegisvox-receiver
+    environment:
+      AEGIS_ROLE: receiver
+      AEGIS_NAME: Laptop B
+      AEGIS_PROFILE: B
+      AEGIS_HOST_IP: ${HOST_IP:-}
+    ports:
+      - "12347:12347"
+      - "6080:6080"
+
+  mitm:
+    <<: *app
+    profiles: ["mitm"]
+    container_name: aegisvox-mitm
+    environment:
+      AEGIS_ROLE: mitm
+      AEGIS_NAME: Laptop M
+      AEGIS_PROFILE: M
+      AEGIS_HOST_IP: ${HOST_IP:-}
+      AEGIS_TARGET: ${RECEIVER_IP:-}
+    ports:
+      - "12347:12347"
+      - "6080:6080"
+
+  sender:
+    <<: *app
+    profiles: ["sender"]
+    container_name: aegisvox-sender
+    environment:
+      AEGIS_ROLE: sender
+      AEGIS_NAME: Laptop A
+      AEGIS_PROFILE: A
+      AEGIS_HOST_IP: ${HOST_IP:-}
+      AEGIS_CONNECT: ${CONNECT_TO:-}
+    ports:
+      - "6080:6080"
+
+  # ---------------------------------------------------------- one-PC demo
+  demo-receiver:
+    <<: *app
+    profiles: ["demo"]
+    environment:
+      AEGIS_ROLE: receiver
+      AEGIS_NAME: Laptop B
+      AEGIS_PROFILE: B
+      AEGIS_HOST_IP: demo-receiver
+    ports: ["6081:6080"]
+
+  demo-mitm:
+    <<: *app
+    profiles: ["demo"]
+    environment:
+      AEGIS_ROLE: mitm
+      AEGIS_NAME: Laptop M
+      AEGIS_PROFILE: M
+      AEGIS_HOST_IP: demo-mitm
+      AEGIS_TARGET: demo-receiver
+    ports: ["6082:6080"]
+
+  demo-sender:
+    <<: *app
+    profiles: ["demo"]
+    environment:
+      AEGIS_ROLE: sender
+      AEGIS_NAME: Laptop A
+      AEGIS_PROFILE: A
+      AEGIS_HOST_IP: demo-sender
+      AEGIS_CONNECT: demo-mitm
+    ports: ["6083:6080"]
+
+  # ---------------------------------------------------------- tests
+  tests:
+    build: .
+    image: aegisvox-3l:latest
+    profiles: ["tests"]
+    command: ["tests"]
