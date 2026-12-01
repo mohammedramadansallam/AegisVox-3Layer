@@ -65,6 +65,16 @@ Docker limits:
   **`mitm_output/`** on your computer, so play them from there.
 * Docker Desktop publishes port 12347. If Windows Firewall asks about Docker, choose **Allow** (Private networks).
 
+
+## Wi-Fi access and device discovery (MITM laptop)
+
+Two extra tools on the MITM, matching a real attack chain:
+
+* **Scan the Wi-Fi for devices** (MITM → Setup): lists every device on the shared network by IP. The receiver is the only one that *listens* on the AegisVox port, so it is flagged automatically and filled into *Destination IP*; the sender is the other device that then connects to the MITM. This answers "how does the attacker tell the sender from the receiver".
+* **Wi-Fi access tab** (MITM → console): a WPA2-PSK brute-force **audit of your own hotspot**. It is offline maths (PBKDF2-HMAC-SHA1 → PTK → MIC); it builds the handshake from a password you type (no traffic is captured), then runs a dictionary attack and times it. A weak password (e.g. `iphone123`) is cracked instantly; a long random one is not. Use it only on a network you own.
+
+Command line: `python -m aegisvox.netscan` and `python -m aegisvox.wifi_audit "MyHotspot" "iphone123"`.
+
 ## 4. Tests
 
 ```
@@ -88,6 +98,9 @@ python -m pytest -v            (or run_tests.bat, which also writes test_results
 | UT-11 | Ciphertext statistics | Entropy > 7.99, uniform χ², no repeated blocks |
 | UT-12 | Fingerprint format/normalization | Matches regardless of case/separators |
 | UT-13 | Brute force on 12-bit reduced key | Key found; 256-bit estimate > 10^50 years |
+| UT-14 | WPA2 handshake crack (own hotspot) | Weak password cracked, strong one resists |
+| UT-15 | WPA2 PMK matches the IEEE 802.11i test vector | Standard PBKDF2 output |
+| UT-16 | Network host parsing and role guess | Listening host flagged as receiver |
 
 **Integration tests** (`tests/test_integration.py`, 8 cases, real TCP sockets, 60-second voice)
 

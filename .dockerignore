@@ -1,9 +1,13 @@
-**/__pycache__
+.git
+.github
 .pytest_cache
+__pycache__
 keys
 received
-mitm_output
 recordings
-voices
+mitm_output
+docs
+tests
+web/frontend/node_modules
+web/frontend/.next
 *.bat
-.git

@@ -1,0 +1,19 @@
+# AegisVox-3L web backend (FastAPI + WebSocket) - the brain of the system.
+# Serves the API on :8000 and the AegisVox TCP relay on :12347.
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY aegisvox ./aegisvox
+COPY web/backend ./web/backend
+COPY passwords.txt ./
+RUN mkdir -p keys received recordings mitm_output
+
+# 8000 = REST/WebSocket API, 12347 = AegisVox peer/MITM protocol
+EXPOSE 8000 12347
+CMD ["python", "-m", "uvicorn", "web.backend.server:app", "--host", "0.0.0.0", "--port", "8000"]

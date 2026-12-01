@@ -145,3 +145,46 @@ def test_ut13_brute_force_reduced_keyspace():
     rec = a.seal(b"voice")
     r = analysis.brute_force_demo(rec, a.send_keys.mac_key, unknown_bits=12)
     assert r["found"] and r["years_for_aes256"] > 1e50
+
+
+# ---- Wi-Fi WPA2 audit + network discovery ---------------------------------
+def test_ut14_wpa2_handshake_crack():
+    from aegisvox import wifi_audit as wa
+    hs = wa.simulate_capture("MyHotspot", "iphone123")
+    # the real WPA2 key schedule verifies the right password and rejects wrong ones
+    assert hs.matches("iphone123")
+    assert not hs.matches("iphone124")
+    # a weak password in the dictionary is cracked; a strong one is not
+    weak = wa.audit_own_hotspot("MyHotspot", "iphone123")
+    assert weak.found == "iphone123" and weak.rate > 0
+    strong = wa.audit_own_hotspot("MyHotspot", "Zx9!qL2m7Vw8")
+    assert strong.found is None
+    assert strong.years_for_random() > 1e6   # random passphrase is infeasible
+
+
+def test_ut15_pmk_matches_known_vector():
+    from aegisvox import wifi_audit as wa
+    # IEEE 802.11i / RFC-style test vector: PBKDF2 PMK for SSID "IEEE", pass "password"
+    pmk = wa.pmk("password", "IEEE")
+    assert pmk.hex().startswith("f42c6fc52df0ebef9ebb4b90b38a5f90")
+
+
+def test_ut16_netscan_parsing_and_roles():
+    from aegisvox import netscan
+    h = netscan.Host("192.168.137.2", "aa:bb:cc:dd:ee:ff", listens_aegis=True)
+    assert "Receiver" in h.role_guess and "DESTINATION" in h.role_guess
+    assert "SENDER" in netscan.Host("192.168.137.9").role_guess   # active, no open port
+    net = netscan.local_subnet()
+    assert net.prefixlen == 24
+
+
+def test_ut17_wifi_network_scan_parsing():
+    from aegisvox import netscan
+    sample = ("SSID 1 : MyHotspot\n    Authentication : WPA2-Personal\n         Signal : 88%\n"
+              "SSID 2 : Open_Cafe\n    Authentication : Open\n         Signal : 30%\n")
+    nets = netscan._parse_netsh(sample)
+    assert [n.ssid for n in nets] == ["MyHotspot", "Open_Cafe"]
+    assert nets[0].crackable and nets[0].signal == 88      # WPA2-PSK is dictionary-attackable
+    assert not nets[1].crackable                           # open network has no PSK
+    found, note = netscan.wifi_networks()                  # (list, note); note set when sample
+    assert found and isinstance(note, str)

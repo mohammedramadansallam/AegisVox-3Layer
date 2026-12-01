@@ -5,3 +5,6 @@ received/
 recordings/
 mitm_output/
 test_results.xml
+node_modules/
+.next/
+*.tsbuildinfo

@@ -1,0 +1,14 @@
+# Local override: host port 8000 is taken by another project (DVT-backend),
+# so the AegisVox API is published on 18000 instead.
+# After `docker compose -f docker-compose.yml -f docker-compose.local.yml up -d`,
+# set in the browser console: localStorage.aegis_backend = "localhost:18000"
+services:
+  backend:
+    ports: !override
+      - "18000:8000"
+      - "12347:12347"
+  frontend:
+    build:
+      context: ./web/frontend
+      args:
+        NEXT_PUBLIC_BACKEND: "localhost:18000"
